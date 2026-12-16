@@ -1,0 +1,21 @@
+# 把这份文件放到 .github/workflows/build.yml（GitHub 要求 token 带 workflow 权限才能通过 API 写进 .github/workflows/）
+name: build-aiai-tweak
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          brew install ldid || true
+          bash build.sh
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiai-dylib
+          path: aiai.dylib
