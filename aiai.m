@@ -1,6 +1,6 @@
 // aiai.m — 爱爱自己写的 iOS tweak（arm64 dylib）
 // 悬浮球 + 面板：扫本进程内存里的 int32、筛选、写入
-// 编译：macOS 上跑 build.sh，或 GitHub Actions 的 macos-14 runner
+// 编译：macOS 上跑 build.sh
 
 #import <UIKit/UIKit.h>
 #import <mach/mach.h>
@@ -35,13 +35,14 @@ static void doScan(int32_t value, BOOL refine) {
         if (!refine) {
             mach_vm_address_t cursor = 0;
             vm_region_basic_info_data_64_t info;
-            mach_msg_type_number_t cnt = VM_REGION_BASIC_INFO_COUNT_64;
+            mach_msg_type_number_t cnt;
             mach_port_t obj = MACH_PORT_NULL;
             const size_t CHUNK = 1 << 20;
             uint8_t *buf = malloc(CHUNK);
             while (1) {
                 mach_vm_address_t a = cursor;
                 mach_vm_size_t sz = 0;
+                cnt = VM_REGION_BASIC_INFO_COUNT_64;
                 kern_return_t kr = mach_vm_region(task, &a, &sz, VM_REGION_BASIC_INFO_64,
                                                   (vm_region_info_t)&info, &cnt, &obj);
                 if (kr != KERN_SUCCESS) break;
